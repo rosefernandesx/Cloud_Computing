@@ -51,25 +51,25 @@ samples   = atom.build_dataset(defs, skim=skim, protocol='https', cache=True)
 
 # cell 8
 # We shall use the first entry in 'list', 'data15_periodD'
-data15_periodD = samples['Data']['list'][0]
-print(f"{data15_periodD = }")
+# data15_periodD = samples['Data']['list'][0]
+# print(f"{data15_periodD = }")
 
 # cell 9
-# Accessing the file from the online database (":analysis" opens the tree in a desired manner)
-tree = uproot.open(data15_periodD + ":analysis")
+# # Accessing the file from the online database (":analysis" opens the tree in a desired manner)
+# tree = uproot.open(data15_periodD + ":analysis")
 
-# There are 39 entries in the tree
-print(tree.num_entries)
+# # There are 39 entries in the tree
+# print(tree.num_entries)
 
-# We can view all the information stored in the tree using the .keys() method.
-print(tree.keys())
+# # We can view all the information stored in the tree using the .keys() method.
+# print(tree.keys())
 
-# We can also view the entire tree using the .arrays() method
-# This generates a 39-entry list of dictionaries
-print(tree.arrays())
+# # We can also view the entire tree using the .arrays() method
+# # This generates a 39-entry list of dictionaries
+# print(tree.arrays())
 
-# cell 10
-tree["lep_e"].arrays(library="ak")
+# # cell 10
+# tree["lep_e"].arrays(library="ak")
 
 # cell 11
 # Define what variables are important to our analysis
@@ -80,27 +80,27 @@ variables = ['lep_pt','lep_eta','lep_phi','lep_e','lep_charge','lep_type','trigE
 # for data in tree.iterate(variables, library="ak"):
 #     print(data)
 
-# cell 12
-# This selects the first entry of the tree
-entry = tree.arrays(library="ak")[:1]
+# # cell 12
+# # This selects the first entry of the tree
+# entry = tree.arrays(library="ak")[:1]
 
-# Cut lepton type (electron type is 11,  muon type is 13)
-lep_type = entry['lep_type']
-sum_lep_type = lep_type[:, 0] + lep_type[:, 1] + lep_type[:, 2] + lep_type[:, 3]
-lep_type_cut_bool = (sum_lep_type != 44) & (sum_lep_type != 48) & (sum_lep_type != 52)
-print(f"Cut for lepton type? {lep_type_cut_bool}") # True means we should remove this entry (lepton type does not match)
+# # Cut lepton type (electron type is 11,  muon type is 13)
+# lep_type = entry['lep_type']
+# sum_lep_type = lep_type[:, 0] + lep_type[:, 1] + lep_type[:, 2] + lep_type[:, 3]
+# lep_type_cut_bool = (sum_lep_type != 44) & (sum_lep_type != 48) & (sum_lep_type != 52)
+# print(f"Cut for lepton type? {lep_type_cut_bool}") # True means we should remove this entry (lepton type does not match)
 
-# Cut lepton charge
-# first lepton in each event is [:, 0], 2nd lepton is [:, 1] etc
-lep_charge = entry['lep_charge']
-sum_lep_charge = lep_charge[:, 0] + lep_charge[:, 1] + lep_charge[:, 2] + lep_charge[:, 3] != 0
-print(f"Cut for lepton charge? {sum_lep_charge}") # True means we should remove this entry (sum of lepton charges is not equal to 0)
+# # Cut lepton charge
+# # first lepton in each event is [:, 0], 2nd lepton is [:, 1] etc
+# lep_charge = entry['lep_charge']
+# sum_lep_charge = lep_charge[:, 0] + lep_charge[:, 1] + lep_charge[:, 2] + lep_charge[:, 3] != 0
+# print(f"Cut for lepton charge? {sum_lep_charge}") # True means we should remove this entry (sum of lepton charges is not equal to 0)
 
-# Calculate invariant mass of the 4-lepton state
-# [:, i] selects the i-th lepton in each event
-p4 = vector.zip({"pt": entry['lep_pt'], "eta": entry['lep_eta'], "phi": entry['lep_phi'], "E": entry['lep_e']})
-invariant_mass = (p4[:, 0] + p4[:, 1] + p4[:, 2] + p4[:, 3]).M # .M calculates the invariant mass
-print(f"Invariant mass: {invariant_mass}")
+# # Calculate invariant mass of the 4-lepton state
+# # [:, i] selects the i-th lepton in each event
+# p4 = vector.zip({"pt": entry['lep_pt'], "eta": entry['lep_eta'], "phi": entry['lep_phi'], "E": entry['lep_e']})
+# invariant_mass = (p4[:, 0] + p4[:, 1] + p4[:, 2] + p4[:, 3]).M # .M calculates the invariant mass
+# print(f"Invariant mass: {invariant_mass}")
 
 # cell 13
 # Cut lepton type (electron type is 11,  muon type is 13)
@@ -138,23 +138,23 @@ def ID_iso_cut(IDel,IDmu,isoel,isomu,pid):
 
 # cell 14
 # Define empty list to hold all data for this sample
-sample_data = []
+# sample_data = []
 
 # Perform the cuts for each data entry in the tree
-for data in tree.iterate(variables, library="ak"): # the data will be in the form of an awkward array
-    # We can use data[~boolean] to remove entries from the data set
-    lep_type = data['lep_type']
-    data = data[~cut_lep_type(lep_type)]
-    lep_charge = data['lep_charge']
-    data = data[~cut_lep_charge(lep_charge)]
+# for data in tree.iterate(variables, library="ak"): # the data will be in the form of an awkward array
+#     # We can use data[~boolean] to remove entries from the data set
+#     lep_type = data['lep_type']
+#     data = data[~cut_lep_type(lep_type)]
+#     lep_charge = data['lep_charge']
+#     data = data[~cut_lep_charge(lep_charge)]
 
-    data['mass'] = calc_mass(data['lep_pt'], data['lep_eta'], data['lep_phi'], data['lep_e'])
+#     data['mass'] = calc_mass(data['lep_pt'], data['lep_eta'], data['lep_phi'], data['lep_e'])
 
-    # Append data to the whole sample data list
-    sample_data.append(data)
+#     # Append data to the whole sample data list
+#     sample_data.append(data)
 
 # turns sample_data back into an awkward array
-data_A = ak.concatenate(sample_data)
+# data_A = ak.concatenate(sample_data)
 
 # cell 15
 # x-axis range of the plot
@@ -170,80 +170,80 @@ bin_centres = np.arange(start=xmin+step_size/2, # The interval includes this val
                         stop=xmax+step_size/2, # The interval doesn't include this value
                         step=step_size ) # Spacing between values
 
-# Creating histogram from data
-data_x,_ = np.histogram(ak.to_numpy(data_A['mass']),
-                        bins=bin_edges ) # histogram the data
-data_x_errors = np.sqrt( data_x ) # statistical error on the data
+# # Creating histogram from data
+# data_x,_ = np.histogram(ak.to_numpy(data_A['mass']),
+#                         bins=bin_edges ) # histogram the data
+# data_x_errors = np.sqrt( data_x ) # statistical error on the data
 
 # *************
 # Main plot
 # *************
-main_axes = plt.gca() # get current axes
+# main_axes = plt.gca() # get current axes
 
-# plot the data points
-main_axes.errorbar(x=bin_centres, y=data_x, yerr=data_x_errors,
-                    fmt='ko', # 'k' means black and 'o' is for circles
-                    label='Data')
+# # plot the data points
+# main_axes.errorbar(x=bin_centres, y=data_x, yerr=data_x_errors,
+#                     fmt='ko', # 'k' means black and 'o' is for circles
+#                     label='Data')
 
-# set the x-limit of the main axes
-main_axes.set_xlim( left=xmin, right=xmax )
+# # set the x-limit of the main axes
+# main_axes.set_xlim( left=xmin, right=xmax )
 
-# separation of x axis minor ticks
-main_axes.xaxis.set_minor_locator( AutoMinorLocator() )
+# # separation of x axis minor ticks
+# main_axes.xaxis.set_minor_locator( AutoMinorLocator() )
 
 # set the axis tick parameters for the main axes
-main_axes.tick_params(which='both', # ticks on both x and y axes
-                        direction='in', # Put ticks inside and outside the axes
-                        top=True, # draw ticks on the top axis
-                        right=True ) # draw ticks on right axis
+# main_axes.tick_params(which='both', # ticks on both x and y axes
+#                         direction='in', # Put ticks inside and outside the axes
+#                         top=True, # draw ticks on the top axis
+#                         right=True ) # draw ticks on right axis
 
-# x-axis label
-main_axes.set_xlabel(r'4-lepton invariant mass $\mathrm{m_{4l}}$ [GeV]',
-                    fontsize=13, x=1, horizontalalignment='right' )
+# # x-axis label
+# main_axes.set_xlabel(r'4-lepton invariant mass $\mathrm{m_{4l}}$ [GeV]',
+#                     fontsize=13, x=1, horizontalalignment='right' )
 
-# write y-axis label for main axes
-main_axes.set_ylabel('Events / '+str(step_size)+' GeV',
-                        y=1, horizontalalignment='right')
+# # write y-axis label for main axes
+# main_axes.set_ylabel('Events / '+str(step_size)+' GeV',
+#                         y=1, horizontalalignment='right')
 
 # set y-axis limits for main axes
-main_axes.set_ylim( bottom=0, top=np.amax(data_x)*1.6 )
+# main_axes.set_ylim( bottom=0, top=np.amax(data_x)*1.6 )
 
-# add minor ticks on y-axis for main axes
-main_axes.yaxis.set_minor_locator( AutoMinorLocator() )
+# # add minor ticks on y-axis for main axes
+# main_axes.yaxis.set_minor_locator( AutoMinorLocator() )
 
-# draw the legend
-main_axes.legend( frameon=False ); # no box around the legend
+# # draw the legend
+# main_axes.legend( frameon=False ); # no box around the legend
 
 # cell 16
 # We open an MC data file with simulated ttbar events (data set ID 410470)
-value = samples[r'Background $Z,t\bar{t},t\bar{t}+V,VVV$']["list"][0]
-print(value)
+# value = samples[r'Background $Z,t\bar{t},t\bar{t}+V,VVV$']["list"][0]
+# print(value)
 
-# This is now appended to our file path to retrieve the root file
-background_ttbar_path = value
+# # This is now appended to our file path to retrieve the root file
+# background_ttbar_path = value
 
-# Accessing the file from the online database
-tree = uproot.open(background_ttbar_path + ":analysis")
+# # Accessing the file from the online database
+# tree = uproot.open(background_ttbar_path + ":analysis")
 
-# cell 17
+# # cell 17
 weight_variables = ["filteff","kfac","xsec","mcWeight","ScaleFactor_PILEUP", "ScaleFactor_ELE", "ScaleFactor_MUON", "ScaleFactor_LepTRIGGER"]
 
 # For example, see below for the weights corresponding to muon rejection
-tree["ScaleFactor_MUON"].arrays(library = "ak")
-print(weight_variables)
+# tree["ScaleFactor_MUON"].arrays(library = "ak")
+# print(weight_variables)
 
-# cell 18
-# luminosity of data_D
-lumi = 0.105 #Luminosity of periodD in data 15 is 0.105 fb-1
+# # cell 18
+# # luminosity of data_D
+# lumi = 0.105 #Luminosity of periodD in data 15 is 0.105 fb-1
 
-# Let's use the first event of our tree
-event = tree.arrays()[0]
+# # Let's use the first event of our tree
+# event = tree.arrays()[0]
 
 # Multiply all the important weights together
-total_weight = lumi * 1000 / event["sum_of_weights"]
-for variable in weight_variables:
-    total_weight = total_weight * event[variable]
-print(f"{total_weight = }")
+# total_weight = lumi * 1000 / event["sum_of_weights"]
+# for variable in weight_variables:
+#     total_weight = total_weight * event[variable]
+# print(f"{total_weight = }")
 
 # cell 19
 def calc_weight(weight_variables, events):
@@ -253,92 +253,92 @@ def calc_weight(weight_variables, events):
     return total_weight
 
 # Verify that we get the same answer
-print(calc_weight(weight_variables, event))
+# print(calc_weight(weight_variables, event))
 
-# cell 20
-sample_data = []
+# # cell 20
+# sample_data = []
 
 # Perform the cuts for each data entry in the tree
-for data in tree.iterate(variables + weight_variables+['sum_of_weights'], library="ak"):
-    # Cuts
-    lep_type = data['lep_type']
-    data = data[~cut_lep_type(lep_type)]
-    lep_charge = data['lep_charge']
-    data = data[~cut_lep_charge(lep_charge)]
+# for data in tree.iterate(variables + weight_variables+['sum_of_weights'], library="ak"):
+#     # Cuts
+#     lep_type = data['lep_type']
+#     data = data[~cut_lep_type(lep_type)]
+#     lep_charge = data['lep_charge']
+#     data = data[~cut_lep_charge(lep_charge)]
 
-    # Invariant Mass
-    data['mass'] = calc_mass(data['lep_pt'], data['lep_eta'], data['lep_phi'], data['lep_e'])
+#     # Invariant Mass
+#     data['mass'] = calc_mass(data['lep_pt'], data['lep_eta'], data['lep_phi'], data['lep_e'])
 
-    # Store Monte Carlo weights in the data
-    data['totalWeight'] = calc_weight(weight_variables, data)
-    # data['totalWeight'] = calc_weight(data)
+#     # Store Monte Carlo weights in the data
+#     data['totalWeight'] = calc_weight(weight_variables, data)
+#     # data['totalWeight'] = calc_weight(data)
 
-    # Append data to the whole sample data list
-    sample_data.append(data)
+#     # Append data to the whole sample data list
+#     sample_data.append(data)
 
 # turns sample_data back into an awkward array
-background_ttbar = ak.concatenate(sample_data)
+# background_ttbar = ak.concatenate(sample_data)
 
-# cell 21
-step_size = 2.5 * GeV
+# # cell 21
+# step_size = 2.5 * GeV
 
-mc_x = ak.to_numpy(background_ttbar["mass"]) # define list to hold the Monte Carlo histogram entries
-mc_weights = ak.to_numpy(background_ttbar["totalWeight"]) # define list to hold the Monte Carlo weights
-mc_colors = samples[r'Background $Z,t\bar{t},t\bar{t}+V,VVV$']['color'] # define list to hold the colors of the Monte Carlo bars
-mc_labels = r'Background $Z,t\bar{t},t\bar{t}+V,VVV$' # define list to hold the legend labels of the Monte Carlo bars
+# mc_x = ak.to_numpy(background_ttbar["mass"]) # define list to hold the Monte Carlo histogram entries
+# mc_weights = ak.to_numpy(background_ttbar["totalWeight"]) # define list to hold the Monte Carlo weights
+# mc_colors = samples[r'Background $Z,t\bar{t},t\bar{t}+V,VVV$']['color'] # define list to hold the colors of the Monte Carlo bars
+# mc_labels = r'Background $Z,t\bar{t},t\bar{t}+V,VVV$' # define list to hold the legend labels of the Monte Carlo bars
 
 # *************
 # Main plot
 # *************
-main_axes = plt.gca() # get current axes
+# main_axes = plt.gca() # get current axes
 
-# plot the data points
-# main_axes.errorbar(x=bin_centres, y=data_x, yerr=data_x_errors,
-#                     fmt='ko', # 'k' means black and 'o' is for circles
-#                     label='Data')
+# # plot the data points
+# # main_axes.errorbar(x=bin_centres, y=data_x, yerr=data_x_errors,
+# #                     fmt='ko', # 'k' means black and 'o' is for circles
+# #                     label='Data')
 
-# plot the Monte Carlo bars
-mc_heights = main_axes.hist(mc_x, bins=bin_edges,
-                            weights=mc_weights, stacked=True,
-                            color=mc_colors, label=mc_labels )
+# # plot the Monte Carlo bars
+# mc_heights = main_axes.hist(mc_x, bins=bin_edges,
+#                             weights=mc_weights, stacked=True,
+#                             color=mc_colors, label=mc_labels )
 
-mc_x_tot = mc_heights[0] # stacked background MC y-axis value
+# mc_x_tot = mc_heights[0] # stacked background MC y-axis value
 
-# calculate MC statistical uncertainty: sqrt(sum w^2)
-mc_x_err = np.sqrt(np.histogram(np.hstack(mc_x), bins=bin_edges, weights=np.hstack(mc_weights)**2)[0])
+# # calculate MC statistical uncertainty: sqrt(sum w^2)
+# mc_x_err = np.sqrt(np.histogram(np.hstack(mc_x), bins=bin_edges, weights=np.hstack(mc_weights)**2)[0])
 
-# plot the statistical uncertainty
-main_axes.bar(bin_centres, # x
-                2*mc_x_err, # heights
-                alpha=0.5, # half transparency
-                bottom=mc_x_tot-mc_x_err, color='none',
-                hatch="////", width=step_size, label='Stat. Unc.' )
+# # plot the statistical uncertainty
+# main_axes.bar(bin_centres, # x
+#                 2*mc_x_err, # heights
+#                 alpha=0.5, # half transparency
+#                 bottom=mc_x_tot-mc_x_err, color='none',
+#                 hatch="////", width=step_size, label='Stat. Unc.' )
 
-# set the x-limit of the main axes
-main_axes.set_xlim( left=xmin, right=xmax )
+# # set the x-limit of the main axes
+# main_axes.set_xlim( left=xmin, right=xmax )
 
-# separation of x axis minor ticks
-main_axes.xaxis.set_minor_locator( AutoMinorLocator() )
+# # separation of x axis minor ticks
+# main_axes.xaxis.set_minor_locator( AutoMinorLocator() )
 
-# set the axis tick parameters for the main axes
-main_axes.tick_params(which='both', # ticks on both x and y axes
-                        direction='in', # Put ticks inside and outside the axes
-                        top=True, # draw ticks on the top axis
-                        right=True ) # draw ticks on right axis
+# # set the axis tick parameters for the main axes
+# main_axes.tick_params(which='both', # ticks on both x and y axes
+#                         direction='in', # Put ticks inside and outside the axes
+#                         top=True, # draw ticks on the top axis
+#                         right=True ) # draw ticks on right axis
 
-# x-axis label
-main_axes.set_xlabel(r'4-lepton invariant mass $\mathrm{m_{4l}}$ [GeV]',
-                    fontsize=13, x=1, horizontalalignment='right' )
+# # x-axis label
+# main_axes.set_xlabel(r'4-lepton invariant mass $\mathrm{m_{4l}}$ [GeV]',
+#                     fontsize=13, x=1, horizontalalignment='right' )
 
-# write y-axis label for main axes
-main_axes.set_ylabel('Events / '+str(step_size)+' GeV',
-                        y=1, horizontalalignment='right')
+# # write y-axis label for main axes
+# main_axes.set_ylabel('Events / '+str(step_size)+' GeV',
+#                         y=1, horizontalalignment='right')
 
-# add minor ticks on y-axis for main axes
-main_axes.yaxis.set_minor_locator( AutoMinorLocator() )
+# # add minor ticks on y-axis for main axes
+# main_axes.yaxis.set_minor_locator( AutoMinorLocator() )
 
-# draw the legend
-main_axes.legend( frameon=False ); # no box around the legend
+# # draw the legend
+# main_axes.legend( frameon=False ); # no box around the legend
 
 # cell 22
 # Set luminosity to 36.6 fb-1, data size of the full release
