@@ -1,11 +1,11 @@
 # base on latest python file
 FROM python:latest
 
-# add our python program
-ADD sender.py ./
+# add  producer python program
+ADD producer/producer.py ./
 
 # install dependent libraries
-RUN pip install pika
+RUN pip install pika uproot awkward numpy vector matplotlib
 
-# the command to run our program
-CMD [ "python", "-u", "./sender.py"]
+# the command to run the program
+CMD [ "python", "-u", "./producer.py"]
