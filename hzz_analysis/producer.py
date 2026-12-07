@@ -22,31 +22,6 @@ connection = pika.BlockingConnection(params)
 channel = connection.channel()
 channel.queue_declare(queue='atlas_root_files', durable=True)
 
-# # Loop over samples
-# for s in samples:
-    
-#     # Print which sample is being processed
-#     print('Processing '+s+' samples')
-
-#     # Loop over each file
-#     for val in samples[s]['list']:
-#         if s == 'data':
-#             prefix = "Data/" # Data prefix
-#         else: # MC prefix
-#             prefix = "MC/mc_"
-#         fileString = val
-
-#         channel.basic_publish(exchange='',
-#                 routing_key='atlas_root_files',
-#                 body=s)
-
-#         print(f"{s} sent")
-
-# print("All files sent!")
-
-# connection.close()
-
-# Send one plain-text message for every ROOT file.
 number_sent = 0
 
 for sample_name in samples:

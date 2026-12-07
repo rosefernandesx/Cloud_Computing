@@ -62,7 +62,6 @@ def perform_cuts(fileString, val):
     for data in tree.iterate(variables + weight_variables + ["sum_of_weights", "lep_n"],
                             library="ak",
                             entry_stop=int(tree.num_entries*fraction)):#, # process up to numevents*fraction
-                            #  step_size = 10000000):
 
         # Number of events in this batch
         nIn = len(data)
@@ -87,11 +86,6 @@ def perform_cuts(fileString, val):
                                 data.lep_isLooseIso,
                                 data.lep_type)]
 
-            # Number Cuts
-            #data = data[data['lep_n'] == 4]
-
-        # Lepton cuts
-
         lep_type = data['lep_type']
         data = data[~cut_lep_type(lep_type)]
         lep_charge = data['lep_charge']
@@ -103,7 +97,6 @@ def perform_cuts(fileString, val):
         # Store Monte Carlo weights in the data
         if 'data' not in val.lower(): # Only calculates weights if the data is MC
             data['totalWeight'] = calc_weight(weight_variables, data)
-            # data['totalWeight'] = calc_weight(data)
 
         # Append data to the whole sample data list
         sample_data.append(data)
@@ -116,128 +109,8 @@ def perform_cuts(fileString, val):
         elapsed = time.time() - start # time taken to process
         print("\t\t nIn: "+str(nIn)+",\t nOut: \t"+str(nOut)+"\t in "+str(round(elapsed,1))+"s") # events before and after
 
-    # print(f"Processing sample: {val}")
-
-    # # Immediately after reading each batch:
-    # print("Events before cuts:", len(data))
-
-    # # After your cuts:
-    # print("Events after cuts:", len(data))
-
-    # # Immediately before appending:
-    # print("Appending batch:", len(data))
-
     if len(sample_data) == 0:
         print(f"WARNING: No events passed the cuts for sample {val}")
         return None
 
     return ak.concatenate(sample_data)
-
-#     frames.append(ak.concatenate(sample_data))
-
-# all_data[s] = ak.concatenate(frames) # dictionary entry is concatenated awkward arrays
-
-# Applying cut functions
-# Define empty list to hold all data for this sample
-# def cut():
-#     sample_data = []
-
-#     # Perform the cuts for each data entry in the tree
-#     for data in tree.iterate(variables, library="ak"): # the data will be in the form of an awkward array
-#         # We can use data[~boolean] to remove entries from the data set
-#         lep_type = data['lep_type']
-#         data = data[~cut_lep_type(lep_type)]
-#         lep_charge = data['lep_charge']
-#         data = data[~cut_lep_charge(lep_charge)]
-
-#         data['mass'] = calc_mass(data['lep_pt'], data['lep_eta'], data['lep_phi'], data['lep_e'])
-
-#         # Append data to the whole sample data list
-#         sample_data.append(data)
-
-#     # turns sample_data back into an awkward array
-#     data_A = ak.concatenate(sample_data)
-
-#     return sample_data
-
-# def analysis(file_url, sample_name):
-#     # print(f"Opening file {file_url}")
-#     start = time.time()
-#     print("\t"+sample_name+":")
-
-#     # Data has no MC event weights.
-#     is_data = sample_name == "Data"
-#     file_branches = variables.copy()
-
-#     if not is_data:
-#         file_branches += weight_variables + ["sum_of_weights"]
-
-
-#     sample_data = []
-
-#     # Opens files
-#     with uproot.open(file_url + ":analysis") as tree:
-#         # Loop over data in the tree
-#         for data in tree.iterate(variables + weight_variables + ["sum_of_weights", "lep_n"],
-#                                 library="ak",
-#                                 entry_stop=tree.num_entries*fraction):#, # process up to numevents*fraction
-#                                     #  step_size = 10000000):
-
-#             # Number of events in this batch
-#             nIn = len(sample_data)
-
-#             # Requires electron/muon trigger
-#             data = data[cut_trig(data.trigE, data.trigM)]
-#             data = data[cut_trig_match(data.lep_isTrigMatched)]
-
-#             # Record transverse momenta
-#             data['leading_lep_pt'] = data['lep_pt'][:,0]
-#             data['sub_leading_lep_pt'] = data['lep_pt'][:,1]
-#             data['third_leading_lep_pt'] = data['lep_pt'][:,2]
-#             data['last_lep_pt'] = data['lep_pt'][:,3]
-
-#             # Cuts on transverse momentum
-#             data = data[data['leading_lep_pt'] > 20]
-#             data = data[data['sub_leading_lep_pt'] > 15]
-#             data = data[data['third_leading_lep_pt'] > 10]
-
-#             data = data[ID_iso_cut(data.lep_isLooseID,
-#                                     data.lep_isMediumID,
-#                                     data.lep_isLooseIso,
-#                                     data.lep_isLooseIso,
-#                                     data.lep_type)]
-
-#             # Requires four leptons cuts
-#             data = data[data['lep_n'] == 4]
-
-#             # Lepton cuts
-
-#             lep_type = data['lep_type']
-#             data = data[~cut_lep_type(lep_type)]
-#             lep_charge = data['lep_charge']
-#             data = data[~cut_lep_charge(lep_charge)]
-
-#             # Invariant Mass
-#             data['mass'] = calc_mass(data['lep_pt'], data['lep_eta'], data['lep_phi'], data['lep_e'])
-
-#             # Store Monte Carlo weights in the data
-#             if 'data' not in sample_data: # Only calculates weights if the data is MC
-#                 data['totalWeight'] = calc_weight(weight_variables, data)
-#             # data['totalWeight'] = calc_weight(data)
-
-#             # Append data to the whole sample data list
-#             sample_data.append(data)
-
-#             if not 'data' in sample_name:
-#                 nOut = sum(data['totalWeight']) # sum of weights passing cuts in this batch
-#             else:
-#                 nOut = len(data)
-
-#             elapsed = time.time() - start # time taken to process
-#         print("\t\t nIn: "+str(nIn)+",\t nOut: \t"+str(nOut)+"\t in "+str(round(elapsed,1))+"s") # events before and after
-
-#         #frames.append(ak.concatenate(sample_data))
-
-#         #all_data[s] = ak.concatenate(frames) # dictionary entry is concatenated awkward arrays
-
-#     return ak.concatenate(sample_data)
