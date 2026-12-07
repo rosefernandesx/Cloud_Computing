@@ -1,0 +1,36 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "15673:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  plotter:
+    build: .
+    command: python plotter.py
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "8000:8000" # live HTML view: http://localhost:8000
+    volumes:
+      - ./output:/app/output # final plot + index.html in /output
+
+  consumer:
+    build: .
+    command: python consumer.py
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  producer:
+    build: .
+    command: python producer.py
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: "no"
