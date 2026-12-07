@@ -14,13 +14,13 @@ from common import *
 # Reading in Data
 atom.available_releases()
 atom.set_release('2025e-13tev-beta')
-samples   = atom.build_dataset(defs, skim=skim, protocol='https', cache=True)
+samples = atom.build_dataset(defs, skim=skim, protocol='https', cache=True)
 
 # Set up RabbitMQ Communication
-params = pika.ConnectionParameters('localhost', heartbeat=600)
+params = pika.ConnectionParameters('rabbitmq_host', heartbeat=600)
 connection = pika.BlockingConnection(params)
 channel = connection.channel()
-channel.queue_declare(queue='messages')
+channel.queue_declare(queue='atlas_root_files', durable=True)
 
 # # Loop over samples
 # for s in samples:
@@ -37,7 +37,7 @@ channel.queue_declare(queue='messages')
 #         fileString = val
 
 #         channel.basic_publish(exchange='',
-#                 routing_key='messages',
+#                 routing_key='atlas_root_files',
 #                 body=s)
 
 #         print(f"{s} sent")
