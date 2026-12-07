@@ -31,7 +31,7 @@ Path("output").mkdir(exist_ok=True)
 plot_file = Path("output/output_plot.png")
 html_file = Path("output/index.html")
 
-def write_html():
+def write_html(n):
         html = ("<html><head><meta http-equiv='refresh' content='3'><title>HZZ analysis</title></head>"
                 "<body style='font-family:sans-serif;text-align:center'>"
                 "<h2>H &rarr; ZZ* &rarr; 4l analysis</h2>"

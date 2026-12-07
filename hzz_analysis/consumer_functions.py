@@ -61,7 +61,7 @@ def perform_cuts(fileString, val):
     # Loop over data in the tree
     for data in tree.iterate(variables + weight_variables + ["sum_of_weights", "lep_n"],
                             library="ak",
-                            entry_stop=tree.num_entries*fraction):#, # process up to numevents*fraction
+                            entry_stop=int(tree.num_entries*fraction)):#, # process up to numevents*fraction
                             #  step_size = 10000000):
 
         # Number of events in this batch
@@ -108,7 +108,7 @@ def perform_cuts(fileString, val):
         # Append data to the whole sample data list
         sample_data.append(data)
 
-        if not 'data' in val:
+        if not 'data' in val.lower():
             nOut = sum(data['totalWeight']) # sum of weights passing cuts in this batch
         else:
             nOut = len(data)
