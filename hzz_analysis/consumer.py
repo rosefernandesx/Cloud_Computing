@@ -10,9 +10,10 @@ import consumer_functions
 import pickle
 
 vector.register_awkward()
+max_retries = 3 # maximum number of retries before requeuing
 
 # Receiving from Producer
-params = pika.ConnectionParameters(rabbitmq_host, heartbeat=600)
+params = pika.ConnectionParameters(rabbitmq_host, heartbeat=0)
 connection = pika.BlockingConnection(params)
 channel = connection.channel()
 channel.queue_declare(queue='atlas_root_files', durable=True)
@@ -50,14 +51,25 @@ def callback(ch, method, properties, body):
         print(f"Sample: {sample_name}")
 
         # # Run analysis
-        temp_arr = process_file(file_url, sample_name)
+        for attempt in range (1, max_retries + 1):
+                try:
+                        temp_arr = process_file(file_url, sample_name)
+                        break
+                except Exception as e:
+                        print(f"Attempt {attempt}/{max_retries} failed for {file_url}: {type(e).__name__}: {e}")
+                        time.sleep(5*attempt)
+
+        else:
+                print(f"Skipping on {file_url} for now, requeueing")
+                ch.basic_nack(delivery_tag=method.delivery_tag, requeue=True)
+                return
 
         if temp_arr is not None:
-                channel.basic_publish(exchange='',
+                ch.basic_publish(exchange='',
                         routing_key = 'plottings',
                         body = pickle.dumps((sample_name, temp_arr)))
 
-        print("Processes array sent to plotter")
+                print("Processed array sent to plotter")
         
         # # Acknowledge message
         ch.basic_ack(delivery_tag=method.delivery_tag)

@@ -17,7 +17,7 @@ atom.set_release('2025e-13tev-beta')
 samples = atom.build_dataset(defs, skim=skim, protocol='https', cache=True)
 
 # Set up RabbitMQ Communication
-params = pika.ConnectionParameters(rabbitmq_host, heartbeat=600)
+params = pika.ConnectionParameters(rabbitmq_host, heartbeat=60)
 connection = pika.BlockingConnection(params)
 channel = connection.channel()
 channel.queue_declare(queue='atlas_root_files', durable=True)

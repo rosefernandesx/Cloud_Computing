@@ -1,0 +1,73 @@
+# Run Instructions:
+# 1. On manager machine: 
+#        docker swarm init
+#
+# 2. On other machines (to join):
+#
+#        docker swarm join --token <token> <manager-ip>:2377
+#
+# 3. Build the image and push it to Docker Hub. Run these in the project folder:
+#
+#        export DOCKERHUB_USER=yourdockerhubname
+#        docker login
+#        docker build -t $DOCKERHUB_USER/hzz:latest .
+#        docker push $DOCKERHUB_USER/hzz:latest
+#
+# 4. On the manager, in the project folder:
+#
+#        mkdir -p output
+#        export DOCKERHUB_USER=yourdockerhubname
+#        export CONSUMERS=16          # number of consumers, roughly one per CPU core in total
+#        docker stack deploy -c docker-stack.yml hzz
+#
+# 5. Output produces as before: http://localhost:8000
+
+
+services:
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager   # keeps the broker on one fixed machine
+      restart_policy:
+        condition: on-failure
+
+  plotter:
+    image: ${DOCKERHUB_USER}/hzz:latest
+    command: python plotter.py
+    ports:
+      - "8000:8000"                # live HTML view, reachable on any node
+    volumes:
+      - ${PWD}/output:/app/output  # final plot ends up in ./output on the manager
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager   # same machine as the output folder
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  consumer:
+    image: ${DOCKERHUB_USER}/hzz:latest
+    command: python consumer.py
+    deploy:
+      replicas: ${CONSUMERS:-4}    # set with: export CONSUMERS=16
+      resources:
+        limits:
+          memory: 4G               # per consumer, adjust to new file sizes
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  producer:
+    image: ${DOCKERHUB_USER}/hzz:latest
+    command: python producer.py
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure      # retries until RabbitMQ is up, not restarted after finishing
+        delay: 5s

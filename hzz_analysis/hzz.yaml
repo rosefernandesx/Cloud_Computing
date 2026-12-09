@@ -1,0 +1,185 @@
+# Cluster runs
+#
+# 1. Push images to a registry:
+#
+#        docker login
+#        docker build -t yourdockerhubname/hzz:latest .
+#        docker push yourdockerhubname/hzz:latest
+#        sed -i.bak 's|image: hzz:latest|image: yourdockerhubname/hzz:latest|' hzz.yaml
+#
+# 2. Start everything:
+#
+#        kubectl apply -f hzz.yaml
+#
+# 3. Watch the pods start (Ctrl+C to leave):
+#
+#        kubectl get pods -w
+#
+#    A few "Init:0/1" lines at the start are normal: the pods are waiting for RabbitMQ.
+#
+# 4. See the live plot. In a SEPARATE terminal leave this running:
+#
+#        kubectl port-forward svc/plotter 8000:8000
+#    then open  http://localhost:8000
+#
+# Obtain final plot with:
+#
+#        kubectl cp $(kubectl get pod -l app=plotter -o jsonpath='{.items[0].metadata.name}'):/app/output/output_plot.png ./output_plot.png
+#
+# The last plot saved is the final result (it is redrawn after every file).
+#
+# To run again:
+#
+#        kubectl delete -f hzz.yaml
+#        kubectl apply -f hzz.yaml
+#
+
+# storage for the output folder
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: hzz-output
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+# RabbitMQ
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rabbitmq
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rabbitmq
+  template:
+    metadata:
+      labels:
+        app: rabbitmq
+    spec:
+      containers:
+        - name: rabbitmq
+          image: rabbitmq:3-management
+          ports:
+            - containerPort: 5672
+          readinessProbe:
+            tcpSocket:
+              port: 5672
+            initialDelaySeconds: 10
+            periodSeconds: 5
+---
+# starting service
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq
+spec:
+  selector:
+    app: rabbitmq
+  ports:
+    - port: 5672
+      targetPort: 5672
+---
+# plotter
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: plotter
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: plotter
+  template:
+    metadata:
+      labels:
+        app: plotter
+    spec:
+      initContainers:
+        - name: wait-for-rabbitmq
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z rabbitmq 5672; do echo waiting for rabbitmq; sleep 3; done"]
+      containers:
+        - name: plotter
+          image: hzz:latest
+          imagePullPolicy: IfNotPresent
+          command: ["python", "plotter.py"]
+          ports:
+            - containerPort: 8000
+          volumeMounts:
+            - name: output
+              mountPath: /app/output
+      volumes:
+        - name: output
+          persistentVolumeClaim:
+            claimName: hzz-output
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: plotter
+spec:
+  selector:
+    app: plotter
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+# consumers (parallel)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: consumer
+spec:
+  replicas: 4               # number of consumers
+  selector:
+    matchLabels:
+      app: consumer
+  template:
+    metadata:
+      labels:
+        app: consumer
+    spec:
+      initContainers:
+        - name: wait-for-rabbitmq
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z rabbitmq 5672; do echo waiting for rabbitmq; sleep 3; done"]
+      containers:
+        - name: consumer
+          image: hzz:latest
+          imagePullPolicy: IfNotPresent
+          command: ["python", "consumer.py"]
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              memory: 4Gi
+---
+# producers
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: producer
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: producer
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: wait-for-rabbitmq
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z rabbitmq 5672; do echo waiting for rabbitmq; sleep 3; done"]
+      containers:
+        - name: producer
+          image: hzz:latest
+          imagePullPolicy: IfNotPresent
+          command: ["python", "producer.py"]

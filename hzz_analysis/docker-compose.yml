@@ -1,3 +1,13 @@
+# to run:
+#     docker compose up
+
+# to run at scale:
+#     docker compose up --scale consumer=N
+# replace N with desired number of containers of consumers (limited to node availability)
+#
+# to stop:
+#     docker compose down
+#
 services:
   rabbitmq:
     image: rabbitmq:3-management

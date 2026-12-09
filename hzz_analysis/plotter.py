@@ -47,7 +47,7 @@ server = http.server.ThreadingHTTPServer(("0.0.0.0", 8000), handler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 
 # Receive data from 'producer'
-params = pika.ConnectionParameters(rabbitmq_host, heartbeat=600)
+params = pika.ConnectionParameters(rabbitmq_host, heartbeat=60)
 connection = pika.BlockingConnection(params)
 channel = connection.channel()
 

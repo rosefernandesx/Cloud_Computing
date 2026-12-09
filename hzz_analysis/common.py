@@ -5,12 +5,11 @@ import pika
 
 # RabbitMQ connection
 rabbitmq_host = 'rabbitmq'
-
 lumi = 36.6
 skim = "exactly4lep"
 MeV = 0.001
 GeV = 1.0
-fraction = 0.1
+fraction = 1.0
 
 defs = {
     r'Data':{'dids':['data']},
